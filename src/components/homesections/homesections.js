@@ -6,6 +6,7 @@ import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import Dashboard from 'utils/dashboard';
 import { queryClient } from 'utils/query/queryClient';
 
+import { loadHero } from './sections/hero';
 import { loadRecordings } from './sections/activeRecordings';
 import { loadLibraryButtons } from './sections/libraryButtons';
 import { loadLibraryTiles } from './sections/libraryTiles';
@@ -79,7 +80,7 @@ export function loadSections(elem, apiClient, user, userSettings) {
                         loadSection(elem, apiClient, user, userSettings, userViews, section, index)
                     ));
 
-                return Promise.all(promises)
+                return Promise.all([loadHero(elem, apiClient, userId), ...promises])
                     // Timeout for polyfilled CustomElements (webOS 1.2)
                     .then(() => new Promise((resolve) => setTimeout(resolve, 0)))
                     .then(() => resume(elem, { refresh: true }));
