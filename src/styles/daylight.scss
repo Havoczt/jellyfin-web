@@ -1,0 +1,138 @@
+// Daylight: pale sky, navy ink, cobalt and butter. Applies app-wide.
+:root {
+    --ink: #17233f;
+    --cobalt: #2f4be0;
+    --butter: #ffd84d;
+    --creamy: cubic-bezier(0.22, 1, 0.36, 1);
+    --jf-card-borderRadius: 14px;
+}
+
+h1, h2, h3, .sectionTitle, .pageTitle {
+    font-family: 'Bricolage Grotesque Variable', 'Noto Sans', sans-serif;
+    font-weight: 700;
+}
+
+.skinHeader-withBackground, .MuiAppBar-root {
+    box-shadow: none !important;
+    backdrop-filter: blur(20px);
+}
+.cardScalable, .cardImageContainer, .cardContent, .cardOverlayContainer { border-radius: 14px !important; }
+.cardScalable { overflow: hidden; transition: transform 0.6s var(--creamy), box-shadow 0.6s var(--creamy); }
+@media (hover: hover) {
+    .card:hover .cardScalable { transform: translateY(-6px); box-shadow: 0 16px 28px rgb(23 35 63 / 20%); }
+}
+.card:active .cardScalable { transform: scale(0.97); }
+.emby-button { transition: transform 0.5s var(--creamy), background-color 0.3s var(--creamy); }
+.emby-button:active { transform: scale(0.95); }
+.emby-button.raised, .MuiButton-root { border-radius: 999px !important; }
+.dialog:not(.dialog-fullscreen), .MuiMenu-paper { border-radius: 24px !important; }
+.navMenuOption-selected { background: var(--butter) !important; color: var(--ink) !important; }
+
+// player stays dark
+#videoOsdPage, .videoOsdBottom, .skinHeader.osdHeader { color: #fff !important; }
+.skinHeader.osdHeader { background: transparent !important; backdrop-filter: none; }
+
+// swipeable print deck
+.deck { position: relative; margin: 0.5em 0 2em; }
+.deck-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 1em 11%;
+}
+.deck-track::-webkit-scrollbar { display: none; }
+.deck-slide {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    padding: 0 0.5em;
+}
+.deck-picture {
+    height: min(52vh, 30em);
+    background: #dbe5f3;
+    border: 10px solid #fff;
+    border-radius: 8px;
+    box-shadow: 0 14px 30px rgb(23 35 63 / 18%);
+    img { width: 100%; height: 100%; object-fit: contain; }
+}
+.deck-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6em;
+    text-align: center;
+}
+.deck-title { flex-basis: 100%; margin: 0.6em 0 0; overflow-wrap: anywhere; }
+.deck-play, .deck-more, .deck-arrow {
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--ink);
+}
+.deck-play, .deck-more { padding: 0.7em 1.6em; background: #fff; }
+.deck-play { background: var(--butter); }
+.deck button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.deck-arrow {
+    position: absolute;
+    top: 35%;
+    width: 2.4em;
+    height: 2.4em;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(23 35 63 / 25%);
+}
+.deck-previous { left: 1%; }
+.deck-next { right: 1%; }
+@media (pointer: coarse) { .deck-arrow { display: none; } }
+@media (min-width: 60em) {
+    .deck-track { padding-inline: 22%; }
+}
+// neighbours tilt like loose prints, straighten as they reach the middle
+@supports (animation-timeline: view()) {
+    .deck-picture { animation: settle linear both; animation-timeline: view(inline); }
+}
+@keyframes settle {
+    0% { rotate: 4deg; scale: 0.9; }
+    50% { rotate: 0deg; scale: 1; }
+    100% { rotate: -4deg; scale: 0.9; }
+}
+
+// libraries as a grid instead of a sideways row
+.homeSectionsContainer .deck ~ .verticalSection .itemsContainer:has([data-type='CollectionFolder']) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+    transform: none !important;
+    white-space: normal;
+    padding-inline: 3.3%;
+    .card { width: auto !important; }
+}
+
+.dock { display: none; }
+@media (max-width: 50em) {
+    .dock {
+        position: fixed;
+        z-index: 999;
+        left: 1em;
+        right: 1em;
+        bottom: calc(0.8em + env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: space-around;
+        padding: 0.5em;
+        border-radius: 999px;
+        background: var(--ink);
+        box-shadow: 0 10px 24px rgb(23 35 63 / 30%);
+        a { display: flex; flex-direction: column; align-items: center; color: #fff; text-decoration: none; font-size: 0.8em; padding: 0.2em 1em; }
+        a:active { color: var(--butter); }
+    }
+    .homeSectionsContainer { padding-bottom: 6em; }
+    .layout-tv .dock,
+    body:has(#videoOsdPage:not(.hide), #loginPage:not(.hide), .nowPlayingBar:not(.hide), .dialogContainer) .dock { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
