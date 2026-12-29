@@ -121,6 +121,10 @@ h1, h2, h3, .sectionTitle, .pageTitle {
         bottom: calc(0.8em + env(safe-area-inset-bottom));
         display: flex;
         padding: 0.5em;
+        touch-action: none;
+        user-select: none;
+        &.dragging .dock-pill { transition: none; scale: 1.08 1.1; }
+        &.dragging .dock-name { transition: translate 0.3s var(--creamy), opacity 0.2s; }
         border-radius: 999px;
         background: #2b344f;
         box-shadow: 0 10px 24px rgb(23 35 63 / 30%);
@@ -132,6 +136,7 @@ h1, h2, h3, .sectionTitle, .pageTitle {
             justify-content: center;
             padding: 0.7em 0;
             color: #c5ccdd !important;
+            text-decoration: none !important;
         }
         a.selected { color: var(--butter) !important; }
         .material-icons { color: inherit !important; transition: scale 0.4s var(--creamy); }

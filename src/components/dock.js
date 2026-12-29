@@ -39,9 +39,9 @@ const indexFromHash = () => {
     return -1;
 };
 
-function select(index) {
-    if (index === current) return;
-    const previous = current;
+function select(index, from) {
+    if (dragging || index === current) return;
+    const previous = from ?? current;
     current = index;
     links.forEach((link, i) => {
         link.classList.toggle('selected', i === index);
@@ -51,15 +51,15 @@ function select(index) {
 
     pill.style.translate = `${index * 100}% 0`;
     bubble.style.translate = `${index * 100}% 0`;
-    if (previous < 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    pill.animate([{ scale: '1 1' }, { scale: '1.5 0.85' }, { scale: '1 1' }], { duration: 450, easing: EASE });
-    bubbleText.textContent = ITEMS[index][1];
-    bubble.classList.add('show');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
         bubble.classList.remove('show');
     }, 1100);
+    if (previous < 0 || previous === index || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    pill.animate([{ scale: '1 1' }, { scale: '1.5 0.85' }, { scale: '1 1' }], { duration: 450, easing: EASE });
+    bubbleText.textContent = ITEMS[index][1];
+    bubble.classList.add('show');
 
     // slide the new page in from the side you moved towards
     const offset = index > previous ? '40px' : '-40px';
@@ -70,10 +70,64 @@ function select(index) {
     }, 60);
 }
 
+// position of the finger in slots (0 to 2)
+const slotAt = x => {
+    const first = links[0].getBoundingClientRect();
+    const slot = (x - first.left) / first.width - 0.5;
+    return Math.min(Math.max(slot, 0), ITEMS.length - 1);
+};
+
+let dragging = false;
+
+const follow = event => {
+    const slot = slotAt(event.clientX);
+    pill.style.translate = `${slot * 100}% 0`;
+    bubble.style.translate = `${slot * 100}% 0`;
+    bubbleText.textContent = ITEMS[Math.round(slot)][1];
+    bubble.classList.add('show');
+    links.forEach((link, i) => {
+        link.classList.toggle('selected', i === Math.round(slot));
+    });
+};
+
+dock.addEventListener('pointerdown', event => {
+    dragging = true;
+    clearTimeout(hideTimer);
+    dock.setPointerCapture(event.pointerId);
+    dock.classList.add('dragging');
+    pill.style.opacity = '1';
+    follow(event);
+});
+
+dock.addEventListener('pointermove', event => {
+    if (dragging) follow(event);
+});
+
+const release = event => {
+    if (!dragging) return;
+    dragging = false;
+    dock.classList.remove('dragging');
+    const index = event.type === 'pointercancel' ? indexFromHash() : Math.round(slotAt(event.clientX));
+    // force select() to redraw, even if the finger came back to where it began
+    const previous = current;
+    current = -2;
+    select(index, previous);
+    if (index >= 0) window.location.hash = ITEMS[index][2];
+};
+dock.addEventListener('pointerup', release);
+dock.addEventListener('pointercancel', release);
+
+// pointer taps are handled above; this keeps keyboard activation working
 links.forEach((link, index) => {
-    link.addEventListener('click', () => {
-        select(index);
+    link.draggable = false;
+    link.addEventListener('click', event => {
+        if (event.detail) {
+            event.preventDefault();
+        } else {
+            select(index);
+        }
     });
 });
+
 // the router changes the URL without a reliable event, so check it regularly
 setInterval(() => select(indexFromHash()), 300);

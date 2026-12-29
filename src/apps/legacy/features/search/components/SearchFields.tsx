@@ -51,7 +51,7 @@ const SearchFields: FC<SearchFieldsProps> = ({
                         placeholder={globalize.translate('Search')}
                         autoComplete='off'
                         // eslint-disable-next-line jsx-a11y/no-autofocus
-                        autoFocus
+                        autoFocus={layoutManager.tv}
                         value={query}
                         onChange={onChange}
                     />

@@ -44,33 +44,63 @@ function createSlide(apiClient, item) {
     return slide;
 }
 
-// Advance every few seconds, then glide back to the first slide
+// Start quickly, glide slowly, and loop back to the first slide
 function autoScroll(deck, track) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    let touching = false;
     let lastTouched = 0;
+    let frame;
+
+    const finish = () => {
+        cancelAnimationFrame(frame);
+        frame = undefined;
+        track.style.scrollSnapType = '';
+    };
     const hold = () => {
         lastTouched = Date.now();
+        finish();
     };
-    for (const type of ['pointerdown', 'touchstart', 'touchend', 'wheel', 'focusin']) {
-        deck.addEventListener(type, hold, { passive: true });
+    deck.addEventListener('pointerdown', hold);
+    deck.addEventListener('wheel', hold, { passive: true });
+    deck.addEventListener('touchstart', () => {
+        touching = true;
+        hold();
+    }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) {
+        deck.addEventListener(type, () => {
+            touching = false;
+            lastTouched = Date.now();
+        }, { passive: true });
     }
 
-    const timer = setInterval(() => {
-        if (!track.isConnected) {
-            clearInterval(timer);
-            return;
-        }
-        // wait while the deck is off screen or the user is using it
-        if (document.hidden || !track.offsetWidth || Date.now() - lastTouched < 6000) return;
+    const glide = (target) => {
+        const from = track.scrollLeft;
+        const start = performance.now();
+        track.style.scrollSnapType = 'none';
+        const step = now => {
+            const t = Math.min((now - start) / 1600, 1);
+            const eased = t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+            track.scrollLeft = from + (target - from) * eased;
+            if (t < 1) {
+                frame = requestAnimationFrame(step);
+            } else {
+                finish();
+            }
+        };
+        frame = requestAnimationFrame(step);
+    };
+
+    const tick = () => {
+        if (!track.isConnected) return;
+        setTimeout(tick, 3800);
+        // wait while off screen or being used
+        if (document.hidden || !track.offsetWidth || touching || Date.now() - lastTouched < 3000) return;
 
         const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
-        if (atEnd) {
-            track.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-            track.scrollBy({ left: track.firstElementChild.offsetWidth, behavior: 'smooth' });
-        }
-    }, 4500);
+        glide(atEnd ? 0 : track.scrollLeft + track.firstElementChild.offsetWidth);
+    };
+    setTimeout(tick, 1500);
 }
 
 // Swipeable deck of the newest movies, shows, videos and photos
