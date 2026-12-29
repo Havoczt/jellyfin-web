@@ -9,13 +9,13 @@ const theme = merge<ColorSystemOptions, ColorSystemOptions, ColorSystemOptions>(
     DEFAULT_COLOR_SCHEME,
     {
         palette: {
-            mode: 'light',
-            primary: { main: '#2f4be0' },
-            secondary: { main: '#2f4be0' },
-            background: { default: '#e9f0f7', paper: '#ffffff' },
-            text: { primary: '#17233f', secondary: '#2c3a5c' },
-            action: { focus: '#cdd8ff', hover: '#dde6f7' },
-            AppBar: { defaultBg: '#e9f0f7' },
+            mode: 'dark',
+            primary: { main: '#ffd84d' },
+            secondary: { main: '#ffd84d' },
+            background: { default: '#161b2b', paper: '#222a40' },
+            text: { primary: '#eef1f8', secondary: '#c5ccdd' },
+            action: { focus: '#3a4566', hover: '#2b344f' },
+            AppBar: { defaultBg: '#161b2b' },
             SnackbarContent: {
                 bg: '#303030',
                 color: 'rgba(255, 255, 255, 0.87)'

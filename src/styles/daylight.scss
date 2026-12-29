@@ -1,7 +1,7 @@
-// Daylight: pale sky, navy ink, cobalt and butter. Applies app-wide.
+// Slate night: soft navy and butter. Applies app-wide.
 :root {
-    --ink: #17233f;
-    --cobalt: #2f4be0;
+    --ink: #161b2b;
+    --cobalt: #9fb0ff;
     --butter: #ffd84d;
     --creamy: cubic-bezier(0.22, 1, 0.36, 1);
     --jf-card-borderRadius: 14px;
@@ -52,10 +52,10 @@ h1, h2, h3, .sectionTitle, .pageTitle {
 }
 .deck-picture {
     height: min(52vh, 30em);
-    background: #dbe5f3;
-    border: 10px solid #fff;
+    background: #222a40;
+    border: 8px solid #2b344f;
     border-radius: 8px;
-    box-shadow: 0 14px 30px rgb(23 35 63 / 18%);
+    box-shadow: 0 14px 30px rgb(0 0 0 / 35%);
     img { width: 100%; height: 100%; object-fit: contain; }
 }
 .deck-caption {
@@ -74,7 +74,8 @@ h1, h2, h3, .sectionTitle, .pageTitle {
     cursor: pointer;
     color: var(--ink);
 }
-.deck-play, .deck-more { padding: 0.7em 1.6em; background: #fff; }
+.deck-play, .deck-more { padding: 0.7em 1.6em; }
+.deck-more, .deck-arrow { background: #2b344f; color: #eef1f8 !important; }
 .deck-play { background: var(--butter); }
 .deck button:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
 .deck-arrow {
@@ -82,7 +83,6 @@ h1, h2, h3, .sectionTitle, .pageTitle {
     top: 35%;
     width: 2.4em;
     height: 2.4em;
-    background: #fff;
     box-shadow: 0 4px 12px rgb(23 35 63 / 25%);
 }
 .deck-previous { left: 1%; }
@@ -120,13 +120,52 @@ h1, h2, h3, .sectionTitle, .pageTitle {
         right: 1em;
         bottom: calc(0.8em + env(safe-area-inset-bottom));
         display: flex;
-        justify-content: space-around;
         padding: 0.5em;
         border-radius: 999px;
-        background: var(--ink);
+        background: #2b344f;
         box-shadow: 0 10px 24px rgb(23 35 63 / 30%);
-        a { display: flex; flex-direction: column; align-items: center; color: #fff; text-decoration: none; font-size: 0.8em; padding: 0.2em 1em; }
-        a:active { color: var(--butter); }
+        a {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 0.7em 0;
+            color: #c5ccdd !important;
+        }
+        a.selected { color: var(--butter) !important; }
+        .material-icons { color: inherit !important; transition: scale 0.4s var(--creamy); }
+        a:active .material-icons { scale: 0.8; }
+    }
+    .dock-name {
+        position: absolute;
+        bottom: calc(100% + 0.5em);
+        left: 0.5em;
+        width: calc((100% - 1em) / 3);
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+        opacity: 0;
+        // slower than the pill, with a delay, so it falls behind
+        transition: translate 0.75s var(--creamy) 0.08s, opacity 0.3s;
+        &.show { opacity: 1; }
+        span {
+            padding: 0.4em 0.9em;
+            border-radius: 999px;
+            background: #eef1f8;
+            color: var(--ink);
+            font-size: 0.8em;
+        }
+    }
+    .dock-pill {
+        position: absolute;
+        top: 0.5em;
+        bottom: 0.5em;
+        left: 0.5em;
+        width: calc((100% - 1em) / 3);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 10%);
+        transition: translate 0.45s var(--creamy), opacity 0.3s;
     }
     .homeSectionsContainer { padding-bottom: 6em; }
     .layout-tv .dock,
@@ -136,3 +175,7 @@ h1, h2, h3, .sectionTitle, .pageTitle {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+// no blue flash when tapping
+html, body, * { -webkit-tap-highlight-color: transparent !important; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }

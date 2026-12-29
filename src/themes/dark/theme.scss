@@ -1,23 +1,23 @@
 /* Import the base theme */
 @use '../_base/theme' with (
-    $dark: false,
-    $background-default: #e9f0f7,
-    $background-paper: #ffffff,
-    $primary-main: #2f4be0,
-    $primary-dark: #2038b8,
-    $primary-light: #6b80ef,
-    $primary-contrastText: #ffffff,
-    $text-primary: #17233f,
-    $text-secondary: #2c3a5c,
-    $action-focus: #cdd8ff,
-    $action-hover: #dde6f7,
-    $divider: rgba(23, 35, 63, 0.12),
-    $appBar-defaultBg: #e9f0f7,
-    $appBar-transparentBg: rgba(233, 240, 247, 0.85),
-    $filledInput-bg: #ffffff,
-    $filledInput-borderColor: #b9c6dd,
-    $button-inheritContainedBg: #dde6f7,
-    $button-inheritContainedHoverBg: #cdd8ff
+    $dark: true,
+    $background-default: #161b2b,
+    $background-paper: #222a40,
+    $primary-main: #ffd84d,
+    $primary-dark: #e6bd2a,
+    $primary-light: #ffe68a,
+    $primary-contrastText: #161b2b,
+    $text-primary: #eef1f8,
+    $text-secondary: #c5ccdd,
+    $action-focus: #3a4566,
+    $action-hover: #2b344f,
+    $divider: rgba(238, 241, 248, 0.12),
+    $appBar-defaultBg: #161b2b,
+    $appBar-transparentBg: rgba(22, 27, 43, 0.85),
+    $filledInput-bg: #222a40,
+    $filledInput-borderColor: #3a4566,
+    $button-inheritContainedBg: #2b344f,
+    $button-inheritContainedHoverBg: #3a4566
 );
 
 /* Card background color variants */

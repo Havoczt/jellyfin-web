@@ -44,6 +44,35 @@ function createSlide(apiClient, item) {
     return slide;
 }
 
+// Advance every few seconds, then glide back to the first slide
+function autoScroll(deck, track) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let lastTouched = 0;
+    const hold = () => {
+        lastTouched = Date.now();
+    };
+    for (const type of ['pointerdown', 'touchstart', 'touchend', 'wheel', 'focusin']) {
+        deck.addEventListener(type, hold, { passive: true });
+    }
+
+    const timer = setInterval(() => {
+        if (!track.isConnected) {
+            clearInterval(timer);
+            return;
+        }
+        // wait while the deck is off screen or the user is using it
+        if (document.hidden || !track.offsetWidth || Date.now() - lastTouched < 6000) return;
+
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
+        if (atEnd) {
+            track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            track.scrollBy({ left: track.firstElementChild.offsetWidth, behavior: 'smooth' });
+        }
+    }, 4500);
+}
+
 // Swipeable deck of the newest movies, shows, videos and photos
 export function loadHero(elem, apiClient, userId) {
     return apiClient.getItems(userId, {
@@ -71,6 +100,7 @@ export function loadHero(elem, apiClient, userId) {
 
         deck.append(track, previous, next);
         elem.prepend(deck);
+        autoScroll(deck, track);
     }).catch(err => {
         console.error('[hero] failed to load', err);
     });
