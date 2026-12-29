@@ -188,17 +188,30 @@ h1, h2, h3, .sectionTitle, .pageTitle {
         position: fixed;
         z-index: 998;
         inset: 0;
+        box-sizing: border-box;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 14px;
+        padding: 80px 20px;
         background: var(--ink);
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.28s ease, visibility 0.28s;
-        svg { width: 56px; height: 56px; fill: #3a4566; stroke: #3a4566; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-        &.show { display: flex; opacity: 1; visibility: visible; }
+        &.show { opacity: 1; visibility: visible; }
+        i { display: block; border-radius: 16px; background: #222a40; animation: shimmer 1.2s ease-in-out infinite alternate; }
+        // home: one big print, then a row of cards
+        &.skeleton-0 i { width: calc((100% - 28px) / 3); height: 120px; }
+        &.skeleton-0 i:first-child { width: 78%; height: 46vh; margin: 0 11%; }
+        // search: a box and a list
+        &.skeleton-1 i { width: 100%; height: 22px; }
+        &.skeleton-1 i:first-child { height: 46px; }
+        // favourites: a grid of posters
+        &.skeleton-2 i { width: calc((100% - 28px) / 3); height: 160px; }
     }
-    .homeSectionsContainer { padding-bottom: 6em; }
+    @keyframes shimmer { to { opacity: 0.55; } }
+    // room to scroll everything clear of the dock
+    .skinBody .page:not(#videoOsdPage) { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
     .layout-tv .dock,
     body:has(#videoOsdPage:not(.hide), #loginPage:not(.hide), .nowPlayingBar:not(.hide), .dialogContainer) .dock { display: none; }
 }
@@ -210,3 +223,20 @@ h1, h2, h3, .sectionTitle, .pageTitle {
 // no blue flash when tapping
 html, body, * { -webkit-tap-highlight-color: transparent !important; }
 a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+
+// readable lists
+.searchSuggestions a, .searchSuggestions .button-link,
+.navMenuOption, .mainDrawer .sidebarHeader,
+.MuiDrawer-paper .MuiListItemText-root, .MuiDrawer-paper .MuiListItemIcon-root, .MuiDrawer-paper .MuiListSubheader-root {
+    color: #eef1f8 !important;
+}
+// one line, with an ellipsis
+.deck-title, .searchSuggestions a {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.deck-loading { min-height: calc(min(52vh, 30em) + 10em); }

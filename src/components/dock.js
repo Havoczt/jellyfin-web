@@ -116,12 +116,10 @@ const open = index => {
 };
 
 const showPreview = index => {
-    preview.innerHTML = svg(ITEMS[index].on, true);
+    // a faint outline of the page that is coming
+    preview.className = `dock-preview skeleton-${index}`;
+    preview.innerHTML = '<i></i>'.repeat(7);
     preview.classList.add('show');
-    preview.firstElementChild.animate(
-        [{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1 }],
-        { duration: 260, easing: 'ease-out' }
-    );
 };
 
 const slotAt = x => {

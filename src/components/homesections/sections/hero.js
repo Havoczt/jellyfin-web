@@ -103,9 +103,59 @@ function autoScroll(deck, track) {
     setTimeout(tick, 1500);
 }
 
+// remembered between visits, so returning to Home doesn't blank the deck
+const cache = new Map();
+
+function createDeck(apiClient, items) {
+    const deck = make('section', 'deck');
+    const track = make('div', 'deck-track');
+    track.append(...items.map(item => createSlide(apiClient, item)));
+
+    const move = direction => track.scrollBy({
+        left: direction * track.firstElementChild.offsetWidth,
+        behavior: 'smooth'
+    });
+    const previous = button('‹', 'deck-arrow deck-previous', () => move(-1));
+    previous.ariaLabel = 'Previous';
+    const next = button('›', 'deck-arrow deck-next', () => move(1));
+    next.ariaLabel = 'Next';
+
+    deck.append(track, previous, next);
+    return { deck, track };
+}
+
 // Swipeable deck of the newest movies, shows, videos and photos
 export function loadHero(elem, apiClient, userId) {
-    return apiClient.getItems(userId, {
+    const key = `${apiClient.serverId()}:${userId}`;
+    let shown;
+
+    const show = items => {
+        const signature = items.map(item => item.Id).join();
+        if (signature === shown) return;
+        shown = signature;
+
+        const holder = elem.querySelector('.deck');
+        if (!items.length) {
+            holder?.remove();
+            return;
+        }
+        const { deck, track } = createDeck(apiClient, items);
+        if (holder) {
+            holder.replaceWith(deck);
+        } else {
+            elem.prepend(deck);
+        }
+        autoScroll(deck, track);
+    };
+
+    if (cache.has(key)) {
+        show(cache.get(key));
+    } else {
+        // hold the space so nothing jumps when the items arrive
+        elem.prepend(make('section', 'deck deck-loading'));
+    }
+
+    const request = apiClient.getItems(userId, {
         IncludeItemTypes: 'Movie,Series,Video,Photo',
         SortBy: 'DateCreated',
         SortOrder: 'Descending',
@@ -113,25 +163,13 @@ export function loadHero(elem, apiClient, userId) {
         Limit: 10
     }).then(result => {
         const items = result.Items || [];
-        if (!items.length) return;
-
-        const deck = make('section', 'deck');
-        const track = make('div', 'deck-track');
-        track.append(...items.map(item => createSlide(apiClient, item)));
-
-        const move = direction => track.scrollBy({
-            left: direction * track.firstElementChild.offsetWidth,
-            behavior: 'smooth'
-        });
-        const previous = button('‹', 'deck-arrow deck-previous', () => move(-1));
-        previous.ariaLabel = 'Previous';
-        const next = button('›', 'deck-arrow deck-next', () => move(1));
-        next.ariaLabel = 'Next';
-
-        deck.append(track, previous, next);
-        elem.prepend(deck);
-        autoScroll(deck, track);
+        cache.set(key, items);
+        show(items);
     }).catch(err => {
         console.error('[hero] failed to load', err);
+        elem.querySelector('.deck-loading')?.remove();
     });
+
+    // with a cached deck on screen there is nothing to wait for
+    return shown ? Promise.resolve() : request;
 }
