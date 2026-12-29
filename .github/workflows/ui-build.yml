@@ -1,0 +1,29 @@
+name: Build custom UI
+on:
+  push:
+    branches: [ui-motion-12.4]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ui-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:production
+      - run: tar -czf web.tar.gz -C dist .
+      - name: Publish to the ui-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ui-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create ui-latest -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Custom UI (latest)" --notes "Built from ui-motion-12.4"
+          gh release upload ui-latest web.tar.gz --clobber -R "$GITHUB_REPOSITORY"
