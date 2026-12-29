@@ -111,66 +111,92 @@ h1, h2, h3, .sectionTitle, .pageTitle {
     .card { width: auto !important; }
 }
 
-.dock { display: none; }
+.dock, .dock-preview { display: none; }
 @media (max-width: 50em) {
+    // no bar: just icons on a soft fade of the page colour
     .dock {
         position: fixed;
         z-index: 999;
-        left: 1em;
-        right: 1em;
-        bottom: calc(0.8em + env(safe-area-inset-bottom));
+        left: 0;
+        right: 0;
+        bottom: 0;
         display: flex;
-        padding: 0.5em;
+        justify-content: center;
+        padding: 18px 0 calc(10px + env(safe-area-inset-bottom));
+        background: linear-gradient(transparent, var(--ink) 40%);
         touch-action: none;
         user-select: none;
-        &.dragging .dock-pill { transition: none; scale: 1.08 1.1; }
-        &.dragging .dock-name { transition: translate 0.3s var(--creamy), opacity 0.2s; }
-        border-radius: 999px;
-        background: #2b344f;
-        box-shadow: 0 10px 24px rgb(23 35 63 / 30%);
+    }
+    .dock-track {
+        position: relative;
+        display: flex;
+        width: min(264px, 90vw);
         a {
             position: relative;
             z-index: 1;
             flex: 1;
-            display: flex;
-            justify-content: center;
-            padding: 0.7em 0;
-            color: #c5ccdd !important;
+            height: 44px;
             text-decoration: none !important;
         }
-        a.selected { color: var(--butter) !important; }
-        .material-icons { color: inherit !important; transition: scale 0.4s var(--creamy); }
-        a:active .material-icons { scale: 0.8; }
+        svg {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+        }
+        .off { fill: none; stroke: #8b93a8; opacity: calc(1 - var(--lit, 0)); }
+        .on { fill: #fff; stroke: #fff; opacity: var(--lit, 0); }
+    }
+    .dock-pill, .dock-name {
+        position: absolute;
+        left: 0;
+        width: calc(100% / 3);
+        pointer-events: none;
+    }
+    .dock-pill {
+        top: 1px;
+        height: 42px;
+        // 66px wide, centred in its slot
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0 calc(50% - 33px);
+            border-radius: 999px;
+            background: #2b344f;
+        }
     }
     .dock-name {
-        position: absolute;
-        bottom: calc(100% + 0.5em);
-        left: 0.5em;
-        width: calc((100% - 1em) / 3);
+        bottom: 54px;
         display: flex;
         justify-content: center;
-        pointer-events: none;
-        opacity: 0;
-        // slower than the pill, with a delay, so it falls behind
-        transition: translate 0.75s var(--creamy) 0.08s, opacity 0.3s;
-        &.show { opacity: 1; }
         span {
-            padding: 0.4em 0.9em;
+            opacity: 0;
+            white-space: nowrap;
+            padding: 7px 14px;
             border-radius: 999px;
             background: #eef1f8;
             color: var(--ink);
-            font-size: 0.8em;
+            font-size: 14px;
+            font-weight: 600;
         }
     }
-    .dock-pill {
-        position: absolute;
-        top: 0.5em;
-        bottom: 0.5em;
-        left: 0.5em;
-        width: calc((100% - 1em) / 3);
-        border-radius: 999px;
-        background: rgb(255 255 255 / 10%);
-        transition: translate 0.45s var(--creamy), opacity 0.3s;
+    .dock-preview {
+        position: fixed;
+        z-index: 998;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ink);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.28s ease, visibility 0.28s;
+        svg { width: 56px; height: 56px; fill: #3a4566; stroke: #3a4566; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        &.show { display: flex; opacity: 1; visibility: visible; }
     }
     .homeSectionsContainer { padding-bottom: 6em; }
     .layout-tv .dock,
